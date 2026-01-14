@@ -23,39 +23,50 @@ class level:
         assert self.x[n-1]+self.dx == xmax
         assert self.dx > 0
 
+    def dimensions(self) -> list[int]:
+        return [self.n, self.n, self.n]
+
     def mk_field(self,name:str,data:np.ndarray)->np.ndarray:
         self.data[name] = data
         return data
 
-    def divx(self, data)->np.ndarray[np.float64]:
+    def divx(self, data, d=0)->np.ndarray:
+        dv = [self.dx, self.dy, self.dz][d]
         if self.order == 2:
             g = self.ghosts
-            result = (np.roll(data, 1) - np.roll(data, -1))/(2*self.dx)
+            result = (np.roll(data, 1, axis=d) - np.roll(data, -1, axis=d))/(2*dv)
             return result
         else:
             raise NotImplementedError
 
-    def divx2(self, data)->np.ndarray[np.float64]:
+    def divx2(self, data, d=0)->np.ndarray[np.float64]:
+        dv = [self.dx, self.dy, self.dz][d]
         if self.order == 2:
-            result = (np.roll(data,1) + np.roll(data,-1) - 2*data)/(self.dx**2)
+            result = (np.roll(data,1,axis=d) + np.roll(data,-1,axis=d) - 2*data)/(dv**2)
             return result
         elif self.order == 4:
-            result = (-np.roll(data,2)/12-np.roll(data,-2)/12+
-                      4*np.roll(data,1)/3+4*np.roll(data,-1)/3-
-                      5*data/2)/(self.dx**2)
+            result = (-np.roll(data,2,axis=d)/12-np.roll(data,-2,axis=d)/12+
+                      4*np.roll(data,1,axis=d)/3+4*np.roll(data,-1,axis=d)/3-
+                      5*data/2)/(dv**2)
             return result
         else:
             raise NotImplementedError
 
-if __name__ == '__main__':
-    import matplotlib.pyplot as plt
-    lev = level(100, order=2)
-    k = 2*np.pi
-    y = np.sin(k * lev.x)
-    dy = lev.divx2(y)
-    dy2 = -k**2 * y
-    plt.plot(lev.x, y, label="y")
-    plt.plot(lev.x, dy, label="dy")
-    plt.plot(lev.x, dy2, linestyle='dashed', label="dy2")
-    plt.legend()
-    plt.show()
+    def divy2(self, data):
+        return self.divx2(data, 1)
+
+    def divz2(self, data):
+        return self.divx2(data, 2)
+
+# if __name__ == '__main__':
+#     import matplotlib.pyplot as plt
+#     lev = level(100, order=2)
+#     k = 2*np.pi
+#     y = np.sin(k * lev.x)
+#     dy = lev.divx2(y)
+#     dy2 = -k**2 * y
+#     plt.plot(lev.x, y, label="y")
+#     plt.plot(lev.x, dy, label="dy")
+#     plt.plot(lev.x, dy2, linestyle='dashed', label="dy2")
+#     plt.legend()
+#     plt.show()

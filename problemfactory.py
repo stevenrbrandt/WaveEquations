@@ -7,4 +7,4 @@ def MakeProblem(problem_name, lev):
     elif problem_name == "Wave1Standing":
         return Wave1Standing(lev)
     else:
-        raise ValueError("Unknown problem name")
+        raise ValueError(f"Unknown problem name '{problem_name}'")

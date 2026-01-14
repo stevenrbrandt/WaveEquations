@@ -15,6 +15,9 @@ class level:
         assert self.x[n-1]+self.dx == xmax
         assert self.dx > 0
 
+    def dimensions(self )->list[int]:
+        return self.n
+
     def mk_field(self,name:str,data:np.ndarray)->np.ndarray:
         self.data[name] = data
         return data

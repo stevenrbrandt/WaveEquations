@@ -71,7 +71,7 @@ class RK493s_star(Evolver):
                     s3=lev.data[lhs+"_s3"]
                 F1 = lev.data[rhs]
                 s2 = s2 + delta[i-1]*s1
-                s1 = gamma1[i-1]*s1 + gamma2[i-1]*s2 + gamma3[i-1]*s3 + beta[i-1]*dt*F1*c[i-1]
+                s1 = gamma1[i-1]*s1 + gamma2[i-1]*s2 + gamma3[i-1]*s3 + beta[i-1]*dt*F1 #*c[i-1]
                 lev.data[lhs+"_s1"], lev.data[lhs+"_s2"] = s1, s2
                 lev.data[lhs] = s1
             if i == m+1:

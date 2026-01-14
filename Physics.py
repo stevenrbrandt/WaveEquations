@@ -11,5 +11,8 @@ class PhysicalProblem:
     def calc_rhs(self):
         pass
 
+    def valid(self):
+        return False
+
 
 
