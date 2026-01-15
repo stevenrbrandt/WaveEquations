@@ -34,9 +34,10 @@ class RK42b(Evolver):
             for v in vars:
                 lev.data[f"{v}_kp1"] = lev.data[f"{v}_k1"]
         if var_kp1 not in lev.data:
-            for lhs, rhs in vars.items():
-                k1 = lev.data[lhs+"_k1"] = dt*lev.data[rhs]
-                lev.data[lhs] += k1
+            # for lhs, rhs in vars.items():
+            #     k1 = lev.data[lhs+"_k1"] = dt*lev.data[rhs]
+            #     lev.data[lhs] += k1
+            RK4.update(self, problem)
             return
         for lhs, rhs in vars.items():
             save = lev.data[lhs+"_0"] = lev.data[lhs].copy()

@@ -1,13 +1,10 @@
-import numpy as np
-
 from evofactory import MakeEvo
 from level import level
-from wave1 import Wave1
 from problemfactory import MakeProblem
-from simulation import RunSimulation
+from simulation import RunSimulation, set_steps
 
 params = {
-    "evolver": "RK493s_star",
+    "evolver": "Bu42",
     "tmax": 2,
     "print_every": .2,
     "order": 4,
@@ -18,17 +15,6 @@ params = {
     "xmax": 1.0,
     "xmin": -1.0
 }
-
-def set_steps(params, cf):
-    xmax = params["xmax"]
-    xmin = params["xmin"]
-    npoints = params["points"]
-    dx = (xmax-xmin)/npoints
-    dt = cf*dx
-    steps = params["steps"] = int(params["tmax"]/dt)
-    every = params["every"] = int(params["print_every"]/dt)
-    # print("steps/every:", steps, every)
-    return steps
 
 def plot_it(params):
     lev = level(params["points"], xmin=params["xmin"], xmax=params["xmax"], order=params["order"])
@@ -62,13 +48,13 @@ def locate_cf(params):
     #steps = set_steps(params, cf1)
     #assert find_cf(evo1, params) == steps-1, f"{evoname} did not work for cf={cf1}"
     steps = set_steps(params, cf2)
-    assert RunSimulation(evo2, params) != steps - 1, f"{evoname} did worked for cf={cf2}"
+    assert not RunSimulation(evo2, params)["worked"], f"{evoname} did worked for cf={cf2}"
     while cf2 - cf1 > 1e-6:
         cf = 0.5*(cf1 + cf2)
         steps = set_steps(params, cf)
-        n = RunSimulation(MakeEvo(evoname, cf), params)
-        print(n,"/",steps-1," -> ", cf, sep="")
-        if n == steps-1:
+        run = RunSimulation(MakeEvo(evoname, cf), params)
+        print(run["step"],"/",steps-1," -> ", cf, sep="")
+        if run["worked"]:
             cf1 = cf
         else:
             cf2 = cf

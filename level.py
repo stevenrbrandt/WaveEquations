@@ -1,4 +1,8 @@
 import numpy as np
+
+def same(a, b):
+    return abs(a-b) < 1e-10
+
 class level:
     def __init__(self, n:int, xmin:float=0.0, xmax:float=1.0, order:int=4)->None:
         self.data:dict[str,np.ndarray[np.float64]] = dict()
@@ -11,8 +15,8 @@ class level:
         for i in range(n):
             self.x[i] = xmin + i*(xmax-xmin)/(self.n)
         self.dx = (self.x[n-1] - self.x[0])/(self.n-1)
-        assert xmin + self.dx*n == xmax
-        assert self.x[n-1]+self.dx == xmax
+        assert same(xmin + self.dx*n, xmax), f"xmin={xmin}, xmax={xmax}, dx={self.dx}, n={n}"
+        assert same(self.x[n-1]+self.dx, xmax), f"xmin={xmin}, xmax={xmax}, dx={self.dx}, n={n}, x={self.x[n-1]}"
         assert self.dx > 0
 
     def dimensions(self )->list[int]:

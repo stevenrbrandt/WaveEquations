@@ -25,4 +25,4 @@ class RK2(Evolver):
             save = lev.data[lhs+"_0"]
             k2 = dt*lev.data[rhs]
             k1 = lev.data[lhs+"_k1"]
-            lev.data[lhs] = save + k2
+            lev.data[lhs] = save + 0.5*(k1+k2)

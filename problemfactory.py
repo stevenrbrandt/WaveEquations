@@ -1,3 +1,4 @@
+from exponential import Exponential
 from wave1 import Wave1
 from wave1standing import Wave1Standing
 
@@ -6,5 +7,7 @@ def MakeProblem(problem_name, lev):
         return Wave1(lev)
     elif problem_name == "Wave1Standing":
         return Wave1Standing(lev)
+    elif problem_name == "Exponential":
+        return Exponential(lev)
     else:
         raise ValueError(f"Unknown problem name '{problem_name}'")

@@ -34,9 +34,10 @@ class RK43(Evolver):
             for v in vars:
                 lev.data[f"{v}_kp1"] = lev.data[f"{v}_k1"]
         if var_kp2 not in lev.data:
-            problem.calc_rhs()
-            for lhs, rhs in vars.items():
-                lev.data[lhs+"_k1"] = dt*lev.data[rhs]
+            # problem.calc_rhs()
+            # for lhs, rhs in vars.items():
+            #     lev.data[lhs+"_k1"] = dt*lev.data[rhs]
+            RK4.update(self, problem)
             return
         problem.calc_rhs()
         for lhs, rhs in vars.items():
