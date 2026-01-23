@@ -1,20 +1,19 @@
 import numpy as np
 
-from Evolver import Evolver
-from Physics import PhysicalProblem
-from RK3 import RK3
+from methodlab.evolvers.Evolver import Evolver
+from methodlab.problems.Physics import PhysicalProblem
 
 
 class RK462s(Evolver):
-    def __init__(self, cf:float):
-        Evolver.__init__(self, cf)
+    def __init__(self):
+        Evolver.__init__(self)
 
     def stages_needed(self) ->int:
         return 6
 
-    def update(self, problem:PhysicalProblem):
+    def update(self, problem:PhysicalProblem, cf:float):
         lev = problem.lev
-        dt = lev.dx*self.cf
+        dt = lev.dx*cf
 
         delta = [
         1.000000000000000, -1.662080444041546, 1.024831293149243,

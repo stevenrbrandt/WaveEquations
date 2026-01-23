@@ -2,45 +2,40 @@ from math import log2
 
 import numpy as np
 
-from evofactory import MakeEvo
+from methodlab.Params import Params
+from methodlab.evolvers import *
+from methodlab.problems.exponential import Exponential
 from simulation import RunSimulation
 
-params = {
-    "evolver": "Bu42",
-    "tmax": .1,
-    "print_every": 1.2,
-    "order": 4,
-    "problem": "Exponential",
-    "cf1": .1,
-    "cf2": 5,
-    "points": 10,
-    "fix_steps": 10,
-    "xmax": 1.0,
-    "xmin": -1.0
-}
-
+params = Params(
+    evolver=RK42b(),
+    problem=Exponential(),
+    order=4,
+    tmax=2.0,
+    print_every=.3
+)
 def converge(params):
-    evolver = MakeEvo(params["evolver"], params["cf1"])
-    run = RunSimulation(evolver, params)
+    cf = params.cf1
+    run = RunSimulation(params, cf=cf)
     assert run["worked"]
 
     params2 = params.copy()
-    params2["points"] = 2*params["points"]
-    params2["fix_steps"] = 2*params["fix_steps"]
-    run2 = RunSimulation(evolver, params2)
+    params2.points = 2*params.points
+    params2.fix_steps = 2*params.fix_steps
+    run2 = RunSimulation(params2,cf=cf)
     assert run2["worked"]
 
     params4 = params.copy()
-    params4["points"] = 4*params["points"]
-    params4["fix_steps"] = 4*params["fix_steps"]
-    run4 = RunSimulation(evolver, params4)
+    params4.points = 4*params.points
+    params4.fix_steps = 4*params.fix_steps
+    run4 = RunSimulation(params4, cf=cf)
     assert run4["worked"]
 
     level = run["level"]
     level2 = run2["level"]
     level4 = run4["level"]
 
-    outv = np.zeros_like(level.x)
+    outv = level.zeros()
 
     sumv = 0
     sumn = 0
@@ -77,9 +72,22 @@ def converge(params):
     # plt.plot(level.x, np.ones_like(level.x)*avg, label=("avg: %.1f" % avg))
     # plt.legend()
     # plt.show()
-    print(avg)
+    return avg, sumn
 
-for n in range(10,100,10):
-    params["fix_steps"] = n
-    print(n,end=" ")
-    converge(params)
+def converge_all(params):
+    for evolver in all_evolvers:
+        p = params.copy()
+        p.evolver = evolver()
+        all_steps = []
+        name = p.evolver.__class__.__name__
+        for n in range(10,100,10):
+            p.fix_steps = n
+            avg, sumn = converge(p)
+            if sumn > 0:
+                all_steps.append(avg)
+        if len(all_steps) > 0:
+            print(f"{name} converged to:", all_steps[len(all_steps)//2])
+        else:
+            print(f"{name} did not converge")
+
+converge_all(params)

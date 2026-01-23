@@ -1,22 +1,30 @@
 import numpy as np
 
+from methodlab.Params import Params
+from methodlab.levels.level import level, level_type
+
+
 def same(a, b):
     return abs(a-b) < 1e-10
 
-class level:
-    def __init__(self, n:int, xmin:float=0.0, xmax:float=1.0, order:int=4)->None:
+class level1(level):
+    def __init__(self, params:Params)->None:
+        level.__init__(self, params)
         self.data:dict[str,np.ndarray[np.float64]] = dict()
-        self.n = n
-        self.xmax = xmax
-        self.xmin = xmin
-        self.order = order
-        self.ghosts = order//2
-        self.x = np.zeros(n)
-        for i in range(n):
-            self.x[i] = xmin + i*(xmax-xmin)/(self.n)
-        self.dx = (self.x[n-1] - self.x[0])/(self.n-1)
-        assert same(xmin + self.dx*n, xmax), f"xmin={xmin}, xmax={xmax}, dx={self.dx}, n={n}"
-        assert same(self.x[n-1]+self.dx, xmax), f"xmin={xmin}, xmax={xmax}, dx={self.dx}, n={n}, x={self.x[n-1]}"
+        self.n = params.points
+        self.xmax = params.xmax
+        self.xmin = params.xmin
+        self.order = params.order
+        self.ghosts = params.order//2
+        self.x = np.zeros(self.n)
+        for i in range(self.n):
+            self.x[i] = params.xmin + i*(params.xmax-params.xmin)/(self.n)
+        self.dx = (self.x[self.n-1] - self.x[0])/(self.n-1)
+        assert self.dx > 0
+        assert same(params.xmin + self.dx*self.n, params.xmax),\
+            f"xmin={params.xmin}, xmax={params.xmax}, dx={self.dx}, n={self.n}"
+        assert same(self.x[self.n-1]+self.dx, params.xmax), \
+            f"xmin={params.xmin}, xmax={params.xmax}, dx={self.dx}, n={self.n}, x={self.x[self.n-1]}"
         assert self.dx > 0
 
     def dimensions(self )->list[int]:
@@ -37,18 +45,23 @@ class level:
     def divx2(self, data)->np.ndarray[np.float64]:
         if self.order == 2:
             result = (np.roll(data,1) + np.roll(data,-1) - 2*data)/(self.dx**2)
+            assert not np.isnan(result).any(), f"dx={self.dx}, order={self.order}"
             return result
         elif self.order == 4:
             result = (-np.roll(data,2)/12-np.roll(data,-2)/12+
                       4*np.roll(data,1)/3+4*np.roll(data,-1)/3-
                       5*data/2)/(self.dx**2)
+            assert not np.isnan(result).any(), f"dx={self.dx}, order={self.order}"
             return result
         else:
             raise NotImplementedError
 
+    def copy(self, name:str) ->level_type:
+        return self.data[name].copy()
+
 if __name__ == '__main__':
     import matplotlib.pyplot as plt
-    lev = level(100, order=2)
+    lev = level1(100, order=2)
     k = 2*np.pi
     y = np.sin(k * lev.x)
     dy = lev.divx2(y)

@@ -1,7 +1,7 @@
 import numpy as np
 
-from Physics import PhysicalProblem
-from level3 import level3
+from methodlab.problems.Physics import PhysicalProblem
+from methodlab.levels.level3 import level3
 
 
 def same(x, y):

@@ -1,22 +1,20 @@
-import numpy as np
+from methodlab.evolvers.Evolver import Evolver
+from methodlab.problems.Physics import PhysicalProblem
 
-from Evolver import Evolver
-from Physics import PhysicalProblem
-from level import level
 
 class RK4(Evolver):
-    def __init__(self, cf:float):
-        Evolver.__init__(self, cf)
+    def __init__(self):
+        Evolver.__init__(self)
 
     def stages_needed(self) ->int:
         return 4
 
-    def update(self, problem:PhysicalProblem):
+    def update(self, problem:PhysicalProblem, cf:float):
         lev = problem.lev
-        dt = lev.dx*self.cf
+        dt = lev.dx*cf
         vars = problem.calc_rhs()
         for lhs, rhs in vars.items():
-            save = lev.data[lhs+"_0"] = lev.data[lhs].copy()
+            save = lev.data[lhs+"_0"] = lev.copy(lhs)
             k1 = dt*lev.data[rhs]
             lev.data[lhs+"_k1"] = k1
             lev.data[lhs] = save + 0.5*k1 # y2

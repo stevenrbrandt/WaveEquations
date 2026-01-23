@@ -1,14 +1,17 @@
 import numpy as np
 
-from Physics import PhysicalProblem
-from level import level
+from methodlab.Params import Params
+from methodlab.levels.level import level
+from methodlab.problems.Physics import PhysicalProblem
+from methodlab.levels.level1 import level1
 
 class Wave1Standing(PhysicalProblem):
-    def __init__(self, lev:level)->None:
-        PhysicalProblem.__init__(self, lev)
+    def __init__(self)->None:
+        PhysicalProblem.__init__(self)
         self.c = 1.0
 
-    def initialize(self):
+    def initialize(self, params:Params)->None:
+        self.lev = level1(params)
         k = 2.0*np.pi/(self.lev.xmax - self.lev.xmin)
         c = self.c
         t = 0
@@ -24,4 +27,5 @@ class Wave1Standing(PhysicalProblem):
 
     def valid(self):
         data = self.lev.data["u"]
-        return np.sum(np.abs(data - np.roll(data,1)))/self.lev.n < 1e-2
+        val = np.sum(np.abs(data - np.roll(data,1)))/self.lev.n
+        return val < 1.0e-2

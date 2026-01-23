@@ -1,14 +1,17 @@
 import numpy as np
 
-from Physics import PhysicalProblem
-from level import level
+from methodlab.Params import Params
+from methodlab.levels.level1 import level1
+from methodlab.problems.Physics import PhysicalProblem
+
 
 class Wave1(PhysicalProblem):
-    def __init__(self, lev:level)->None:
-        PhysicalProblem.__init__(self, lev)
+    def __init__(self)->None:
+        PhysicalProblem.__init__(self)
         self.c = 1.0
 
-    def initialize(self):
+    def initialize(self, params:Params)->None:
+        self.lev = level1(params)
         k = 2.0*np.pi/(self.lev.xmax - self.lev.xmin)
         c = self.c
         off = .6
@@ -24,5 +27,3 @@ class Wave1(PhysicalProblem):
 
     def valid(self):
         return abs(np.max(self.lev.data["u"])-1) < 1e-3
-
-

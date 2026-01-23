@@ -1,31 +1,31 @@
-import numpy as np
+from methodlab.Params import Params
+from methodlab.levels.level1 import level1
+from methodlab.problems.problemfactory import MakeProblem
 
-from level import level
-from problemfactory import MakeProblem
+def set_steps(params:Params, cf):
+    if params.fix_steps is not None:
+        params.steps = params.fix_steps
+        return params.steps
 
-def set_steps(params, cf):
-    if "fix_steps" in params:
-        params["steps"] = params["fix_steps"]
-        return params["steps"]
-
-    xmax = params["xmax"]
-    xmin = params["xmin"]
-    npoints = params["points"]
+    xmax = params.xmax
+    xmin = params.xmin
+    npoints = params.points
     dx = (xmax-xmin)/npoints
     dt = cf*dx
-    steps = params["steps"] = int(params["tmax"]/dt)
-    every = params["every"] = int(params["print_every"]/dt)
+    steps = params.steps = int(params.tmax/dt)
+    every = params.every = int(params.print_every/dt)
     # print("steps/every:", steps, every)
     return steps
 
-def RunSimulation(evolver, params):
-    lev = level(params["points"], xmin=params["xmin"], xmax=params["xmax"], order=params["order"])
-    pp = MakeProblem(params["problem"], lev)
+def RunSimulation(params:Params, cf:float):
+    evolver = params.evolver
+    pp = params.problem
 
-    pp.initialize()
+    pp.initialize(params)
+    lev = pp.lev
     sim_time = 0
-    set_steps(params, evolver.cf)
-    steps = params["steps"]
+    set_steps(params, cf)
+    steps = params.steps
 
     out = {
         "steps": steps,
@@ -34,9 +34,8 @@ def RunSimulation(evolver, params):
         "level": pp.lev
     }
     for step in range(steps):
-        evolver.update(pp)
-        sim_time += evolver.cf*lev.dx
-        u = lev.data["u"]
+        evolver.update(pp, cf)
+        sim_time += cf*lev.dx
         if not pp.valid():
             out["worked"] = False
             out["step"] = step
@@ -44,4 +43,5 @@ def RunSimulation(evolver, params):
 
     out["worked"] = True
     out["step"] = steps
+    out["time"] = sim_time
     return out

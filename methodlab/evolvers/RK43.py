@@ -1,16 +1,16 @@
-from Evolver import Evolver
-from Physics import PhysicalProblem
-from RK4 import RK4
+from methodlab.evolvers.Evolver import Evolver
+from methodlab.problems.Physics import PhysicalProblem
+from methodlab.evolvers.RK4 import RK4
 
 
 class RK43(Evolver):
-    def __init__(self, cf:float):
-        Evolver.__init__(self, cf)
+    def __init__(self):
+        Evolver.__init__(self)
 
     def stages_needed(self) ->int:
         return 2
 
-    def update(self, problem:PhysicalProblem):
+    def update(self, problem:PhysicalProblem, cf:float):
         b0  = -85/1416
         b1  = 131/408
         b2  = -29/24
@@ -21,7 +21,7 @@ class RK43(Evolver):
 
         lev = problem.lev
 
-        dt = lev.dx*self.cf
+        dt = lev.dx*cf
         vars = problem.calc_rhs()
         var = list(vars.keys())[0]
         var_kp2 = f"{var}_kp2"
@@ -34,14 +34,11 @@ class RK43(Evolver):
             for v in vars:
                 lev.data[f"{v}_kp1"] = lev.data[f"{v}_k1"]
         if var_kp2 not in lev.data:
-            # problem.calc_rhs()
-            # for lhs, rhs in vars.items():
-            #     lev.data[lhs+"_k1"] = dt*lev.data[rhs]
-            RK4.update(self, problem)
+            RK4.update(self, problem, cf)
             return
         problem.calc_rhs()
         for lhs, rhs in vars.items():
-            save = lev.data[lhs+"_0"] = lev.data[lhs].copy()
+            save = lev.data[lhs+"_0"] = lev.copy(lhs)
             k1 = dt*lev.data[rhs]
             lev.data[lhs+"_k1"] = k1
             kp1 = lev.data[lhs+"_kp1"]

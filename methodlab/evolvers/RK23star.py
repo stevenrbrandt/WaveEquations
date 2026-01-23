@@ -1,8 +1,7 @@
 import numpy as np
 
-from Evolver import Evolver
-from Physics import PhysicalProblem
-from RK3 import RK3
+from methodlab.evolvers.Evolver import Evolver
+from methodlab.problems.Physics import PhysicalProblem
 
 
 class RK23star(Evolver):

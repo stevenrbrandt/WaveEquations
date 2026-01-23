@@ -1,6 +1,6 @@
-from exponential import Exponential
-from wave1 import Wave1
-from wave1standing import Wave1Standing
+from methodlab.problems.exponential import Exponential
+from methodlab.problems.wave1 import Wave1
+from methodlab.problems.wave1standing import Wave1Standing
 
 def MakeProblem(problem_name, lev):
     if problem_name == "Wave1":

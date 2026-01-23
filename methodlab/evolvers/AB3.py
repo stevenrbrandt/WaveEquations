@@ -1,15 +1,15 @@
-from Evolver import Evolver
-from Physics import PhysicalProblem
-from RK3 import RK3
+from methodlab.evolvers.Evolver import Evolver
+from methodlab.problems.Physics import PhysicalProblem
+from methodlab.evolvers.RK3 import RK3
 
 
 class AB3(Evolver):
-    def __init__(self, cf:float):
-        Evolver.__init__(self, cf)
+    def __init__(self):
+        Evolver.__init__(self)
 
-    def update(self, problem:PhysicalProblem):
+    def update(self, problem:PhysicalProblem, cf:float):
         lev = problem.lev
-        dt = lev.dx*self.cf
+        dt = lev.dx*cf
         vars = problem.calc_rhs()
         for var in vars:
             break
@@ -23,7 +23,7 @@ class AB3(Evolver):
             for v in vars:
                 lev.data[f"{v}_kp1"] = lev.data[f"{v}_k1"]
         if var_kp2 not in lev.data:
-            RK3.update(self, problem)
+            RK3.update(self, problem, cf)
             assert var_k1 in lev.data
             return
         #problem.calc_rhs()

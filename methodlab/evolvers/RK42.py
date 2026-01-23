@@ -1,17 +1,16 @@
-from Evolver import Evolver
-from Physics import PhysicalProblem
-from RK3 import RK3
-from RK4 import RK4
+from methodlab.evolvers.Evolver import Evolver
+from methodlab.problems.Physics import PhysicalProblem
+from methodlab.evolvers.RK4 import RK4
 
 
 class RK42(Evolver):
-    def __init__(self, cf:float):
-        Evolver.__init__(self, cf)
+    def __init__(self):
+        Evolver.__init__(self)
 
     def stages_needed(self) ->int:
         return 3
 
-    def update(self, problem:PhysicalProblem):
+    def update(self, problem:PhysicalProblem, cf:float):
         b0  = -643/1536
         b1  = -4237/1092
         b2  = 38125/10752
@@ -25,7 +24,7 @@ class RK42(Evolver):
 
         lev = problem.lev
 
-        dt = lev.dx*self.cf
+        dt = lev.dx*cf
         vars = problem.calc_rhs()
         var = list(vars.keys())[0]
         var_kp1 = f"{var}_kp1"
@@ -37,7 +36,7 @@ class RK42(Evolver):
             # for lhs, rhs in vars.items():
             #     k1 = lev.data[lhs+"_k1"] = dt*lev.data[rhs]
             #     lev.data[lhs] += k1
-            RK4.update(self, problem)
+            RK4.update(self, problem, cf)
             return
         for lhs, rhs in vars.items():
             save = lev.data[lhs+"_0"] = lev.data[lhs].copy()
