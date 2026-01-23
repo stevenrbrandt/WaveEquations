@@ -41,6 +41,7 @@ def locate_cf(params, verbose:bool=False):
     evoname = params.evolver.__class__.__name__
     set_steps(params, cf2)
     assert not RunSimulation(params, cf2)["worked"], f"{evoname} worked for cf={cf2}"
+    worked_ever = False
     while cf2 - cf1 > 1e-6:
         cf = 0.5*(cf1 + cf2)
         steps = set_steps(params, cf)
@@ -49,8 +50,11 @@ def locate_cf(params, verbose:bool=False):
             print(run["step"],"/",steps-1," -> ", cf, sep="")
         if run["worked"]:
             cf1 = cf
+            worked_ever = True
         else:
             cf2 = cf
+    if not worked_ever:
+        return -1, -1
     if verbose:
         print("cf1, cf2:", cf1, cf2)
     return cf1, cf2
