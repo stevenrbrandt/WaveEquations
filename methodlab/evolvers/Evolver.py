@@ -12,3 +12,5 @@ class Evolver:
         return 1
     def update(self, problem:PhysicalProblem, cf:float)->level1:
         assert False
+    def __str__(self):
+        return self.__class__.__name__

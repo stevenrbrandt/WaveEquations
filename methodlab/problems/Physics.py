@@ -13,8 +13,11 @@ class PhysicalProblem:
     def calc_rhs(self):
         pass
 
-    def valid(self):
+    def valid(self, t:float)->bool:
         return False
+
+    def __str__(self):
+        return self.__class__.__name__
 
 
 

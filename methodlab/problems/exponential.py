@@ -20,6 +20,6 @@ class Exponential(PhysicalProblem):
         self.lev.mk_field("u_rhs", self.lev.data["u"]*alp)
         return {"u":"u_rhs"}
 
-    def valid(self):
+    def valid(self, tm:float):
         return True #self.lev.data["u"] < 10
 

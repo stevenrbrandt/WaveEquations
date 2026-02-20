@@ -33,10 +33,12 @@ def RunSimulation(params:Params, cf:float):
         "problem": pp,
         "level": pp.lev
     }
+    dt = cf*lev.dx
+    #print(">> dt:",dt,"dx:",lev.dx,"cf:",cf)
     for step in range(steps):
         evolver.update(pp, cf)
-        sim_time += cf*lev.dx
-        if not pp.valid():
+        sim_time += dt
+        if not pp.valid(sim_time):
             out["worked"] = False
             out["step"] = step
             return out
